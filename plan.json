@@ -1,0 +1,24 @@
+{
+  "app_name": "tip_calculator",
+  "spec": "A single-screen Material 3 tip calculator. The user types a bill amount into a text field (Key('billField')) and the number of people into a second text field (Key('peopleField')), and picks a tip percentage of 10%, 15% or 20% from a dropdown (Key('tipDropdown'), default 15%). Three result texts update on every change: Key('tipAmountText') shows 'Tip: X.XX', Key('totalText') shows 'Total: X.XX', and Key('perPersonText') shows 'Per person: X.XX', where X.XX is the value with exactly 2 decimals. Empty, non-numeric, negative or zero input (bill or people) is treated as invalid and every result shows 0.00 instead of crashing. Amounts are plain numbers with no currency symbol. All state is held in memory.",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "Tip calculation logic",
+      "description": "Create lib/tip_calculator.dart (pure Dart, no Flutter imports) containing: (a) const List<double> tipOptions = [10, 15, 20]; (b) double parseAmount(String text) returning the parsed double, or 0.0 if the text is empty, not a number, NaN, infinite or negative; (c) int parsePeople(String text) returning the parsed integer, or 0 if empty, not an integer or negative; (d) class TipResult with final double tip, final double total, final double perPerson, and a const constructor; (e) TipResult calculateTip({required String billText, required String peopleText, required double tipPercent}) which parses both inputs, and if the bill is 0 or people is 0 returns TipResult(tip: 0, total: 0, perPerson: 0); otherwise tip = bill * tipPercent / 100, total = bill + tip, perPerson = total / people; (f) String formatMoney(double value) returning value.toStringAsFixed(2). Tests in test/tip_calculator_test.dart must cover: bill 100, people 4, 15% gives tip 15.00, total 115.00, perPerson 28.75; empty, letters, negative and zero inputs give 0.00 for all results; formatMoney(3) returns '3.00'.",
+      "files": [
+        "lib/tip_calculator.dart"
+      ],
+      "test_file": "test/tip_calculator_test.dart"
+    },
+    {
+      "id": 2,
+      "title": "App screen",
+      "description": "Create lib/main.dart with: void main() => runApp(const MyApp()); class MyApp extends StatelessWidget whose build returns a MaterialApp with title 'Tip Calculator', theme ThemeData(useMaterial3: true, colorSchemeSeed: Colors.teal), and home: const TipScreen(). Also class TipScreen extends StatefulWidget with a State that holds the bill text, people text and selected tip percent (default 15.0) in memory. Use a Scaffold with an AppBar titled 'Tip Calculator' and a Column containing: TextField Key('billField') with keyboardType TextInputType.numberWithOptions(decimal: true) and label 'Bill amount'; TextField Key('peopleField') with keyboardType TextInputType.number and label 'Number of people'; DropdownButton<double> Key('tipDropdown') with items for each value in tipOptions labelled '10%', '15%', '20%'; Text Key('tipAmountText'), Text Key('totalText'), Text Key('perPersonText') showing 'Tip: X.XX', 'Total: X.XX' and 'Per person: X.XX' using calculateTip and formatMoney from lib/tip_calculator.dart. Both text fields call setState on change. Tests in test/main_test.dart use testWidgets to: pump MyApp, check the initial texts are 'Tip: 0.00', 'Total: 0.00', 'Per person: 0.00'; enter '100' into billField and '4' into peopleField and check the texts are 'Tip: 15.00', 'Total: 115.00', 'Per person: 28.75'; select 20% in tipDropdown and check 'Tip: 20.00'; enter 'abc' into billField and check all texts show 0.00.",
+      "files": [
+        "lib/main.dart"
+      ],
+      "test_file": "test/main_test.dart"
+    }
+  ]
+}

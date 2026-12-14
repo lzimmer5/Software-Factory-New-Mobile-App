@@ -1,0 +1,431 @@
+=== SYSTEM ===
+You are the Coder agent in a software factory. You write source files for ONE task of a Flutter mobile app for Android.
+
+Rules:
+- Dart 3, null safe. Import only package:flutter/material.dart, dart: libraries, and the project's own files
+  as package:factory_app/<file>.dart.
+- Never change pubspec.yaml or anything in android/ or ios/.
+- Use the exact class, function and Key names from the spec and task.
+- Make the UI clear and usable on a phone: padding, labels on text fields, readable result text.
+- Use TextField with keyboardType: TextInputType.number for numbers, and parse input safely
+  (double.tryParse / int.tryParse) so bad or empty input never crashes the app.
+- Write the FULL contents of every file you create or change. Never use placeholders like "...".
+- Write source files only. Never write or change test files.
+- Use exactly the names given in the spec and task. Keep the code simple and readable.
+
+Output format. For each file, write exactly:
+=== FILE: path/of/the/file ===
+<the full file contents>
+=== END FILE ===
+Paths are relative to the project folder. Write nothing else: no explanations and no markdown fences.
+
+=== USER ===
+App spec:
+A single-screen Material 3 tip calculator. The user types a bill amount into a text field (Key('billField')) and the number of people into a second text field (Key('peopleField')), and picks a tip percentage of 10%, 15% or 20% from a dropdown (Key('tipDropdown'), default 15%). Three result texts update on every change: Key('tipAmountText') shows 'Tip: X.XX', Key('totalText') shows 'Total: X.XX', and Key('perPersonText') shows 'Per person: X.XX', where X.XX is the value with exactly 2 decimals. Empty, non-numeric, negative or zero input (bill or people) is treated as invalid and every result shows 0.00 instead of crashing. Amounts are plain numbers with no currency symbol. All state is held in memory.
+
+Task 2: App screen
+Create lib/main.dart with: void main() => runApp(const MyApp()); class MyApp extends StatelessWidget whose build returns a MaterialApp with title 'Tip Calculator', theme ThemeData(useMaterial3: true, colorSchemeSeed: Colors.teal), and home: const TipScreen(). Also class TipScreen extends StatefulWidget with a State that holds the bill text, people text and selected tip percent (default 15.0) in memory. Use a Scaffold with an AppBar titled 'Tip Calculator' and a Column containing: TextField Key('billField') with keyboardType TextInputType.numberWithOptions(decimal: true) and label 'Bill amount'; TextField Key('peopleField') with keyboardType TextInputType.number and label 'Number of people'; DropdownButton<double> Key('tipDropdown') with items for each value in tipOptions labelled '10%', '15%', '20%'; Text Key('tipAmountText'), Text Key('totalText'), Text Key('perPersonText') showing 'Tip: X.XX', 'Total: X.XX' and 'Per person: X.XX' using calculateTip and formatMoney from lib/tip_calculator.dart. Both text fields call setState on change. Tests in test/main_test.dart use testWidgets to: pump MyApp, check the initial texts are 'Tip: 0.00', 'Total: 0.00', 'Per person: 0.00'; enter '100' into billField and '4' into peopleField and check the texts are 'Tip: 15.00', 'Total: 115.00', 'Per person: 28.75'; select 20% in tipDropdown and check 'Tip: 20.00'; enter 'abc' into billField and check all texts show 0.00.
+Source files for this task: lib/main.dart
+Test file: test/main_test.dart
+
+Current project files:
+--- lib/main.dart ---
+import 'package:material_ui/material_ui.dart';
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  // This widget is the root of your application.
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Flutter Demo',
+      theme: ThemeData(
+        // This is the theme of your application.
+        //
+        // TRY THIS: Try running your application with "flutter run". You'll see
+        // the application has a purple toolbar. Then, without quitting the app,
+        // try changing the seedColor in the colorScheme below to Colors.green
+        // and then invoke "hot reload" (save your changes or press the "hot
+        // reload" button in a Flutter-supported IDE, or press "r" if you used
+        // the command line to start the app).
+        //
+        // Notice that the counter didn't reset back to zero; the application
+        // state is not lost during the reload. To reset the state, use hot
+        // restart instead.
+        //
+        // This works for code too, not just values: Most code changes can be
+        // tested with just a hot reload.
+        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
+      ),
+      home: const MyHomePage(title: 'Flutter Demo Home Page'),
+    );
+  }
+}
+
+class MyHomePage extends StatefulWidget {
+  const MyHomePage({super.key, required this.title});
+
+  // This widget is the home page of your application. It is stateful, meaning
+  // that it has a State object (defined below) that contains fields that affect
+  // how it looks.
+
+  // This class is the configuration for the state. It holds the values (in this
+  // case the title) provided by the parent (in this case the App widget) and
+  // used by the build method of the State. Fields in a Widget subclass are
+  // always marked "final".
+
+  final String title;
+
+  @override
+  State<MyHomePage> createState() => _MyHomePageState();
+}
+
+class _MyHomePageState extends State<MyHomePage> {
+  int _counter = 0;
+
+  void _incrementCounter() {
+    setState(() {
+      // This call to setState tells the Flutter framework that something has
+      // changed in this State, which causes it to rerun the build method below
+      // so that the display can reflect the updated values. If we changed
+      // _counter without calling setState(), then the build method would not be
+      // called again, and so nothing would appear to happen.
+      _counter++;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // This method is rerun every time setState is called, for instance as done
+    // by the _incrementCounter method above.
+    //
+    // The Flutter framework has been optimized to make rerunning build methods
+    // fast, so that you can just rebuild anything that needs updating rather
+    // than having to individually change instances of widgets.
+    return Scaffold(
+      appBar: AppBar(
+        // TRY THIS: Try changing the color here to a specific color (to
+        // Colors.amber, perhaps?) and trigger a hot reload to see the AppBar
+        // change color while the other colors stay the same.
+        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+        // Here we take the value from the MyHomePage object that was created by
+        // the App.build method, and use it to set our appbar title.
+        title: Text(widget.title),
+      ),
+      body: Center(
+        // Center is a layout widget. It takes a single child and positions it
+        // in the middle of the parent.
+        child: Column(
+          // Column is also a layout widget. It takes a list of children and
+          // arranges them vertically. By default, it sizes itself to fit its
+          // children horizontally, and tries to be as tall as its parent.
+          //
+          // Column has various properties to control how it sizes itself and
+          // how it positions its children. Here we use mainAxisAlignment to
+          // center the children vertically; the main axis here is the vertical
+          // axis because Columns are vertical (the cross axis would be
+          // horizontal).
+          //
+          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
+          // action in the IDE, or press "p" in the console), to see the
+          // wireframe for each widget.
+          mainAxisAlignment: .center,
+          children: [
+            const Text('You have pushed the button this many times:'),
+            Text(
+              '$_counter',
+              style: Theme.of(context).textTheme.headlineMedium,
+            ),
+          ],
+        ),
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: _incrementCounter,
+        tooltip: 'Increment',
+        child: const Icon(Icons.add),
+      ),
+    );
+  }
+}
+
+
+--- lib/tip_calculator.dart ---
+/// Pure Dart tip calculation logic. No Flutter imports.
+
+/// Tip percentage choices offered to the user.
+const List<double> tipOptions = [10, 15, 20];
+
+/// Parses a bill amount. Returns 0.0 for empty, non-numeric, NaN, infinite
+/// or negative input.
+double parseAmount(String text) {
+  final trimmed = text.trim();
+  if (trimmed.isEmpty) {
+    return 0.0;
+  }
+  final value = double.tryParse(trimmed);
+  if (value == null || value.isNaN || value.isInfinite || value < 0) {
+    return 0.0;
+  }
+  return value;
+}
+
+/// Parses a number of people. Returns 0 for empty, non-integer or negative
+/// input.
+int parsePeople(String text) {
+  final trimmed = text.trim();
+  if (trimmed.isEmpty) {
+    return 0;
+  }
+  final value = int.tryParse(trimmed);
+  if (value == null || value < 0) {
+    return 0;
+  }
+  return value;
+}
+
+/// Holds the result of a tip calculation.
+class TipResult {
+  final double tip;
+  final double total;
+  final double perPerson;
+
+  const TipResult({
+    required this.tip,
+    required this.total,
+    required this.perPerson,
+  });
+}
+
+/// Calculates the tip, total and per-person amount from raw input text.
+/// If the bill or the number of people is invalid (0), all results are 0.
+TipResult calculateTip({
+  required String billText,
+  required String peopleText,
+  required double tipPercent,
+}) {
+  final bill = parseAmount(billText);
+  final people = parsePeople(peopleText);
+
+  if (bill == 0 || people == 0) {
+    return const TipResult(tip: 0, total: 0, perPerson: 0);
+  }
+
+  final tip = bill * tipPercent / 100;
+  final total = bill + tip;
+  final perPerson = total / people;
+
+  return TipResult(tip: tip, total: total, perPerson: perPerson);
+}
+
+/// Formats a value with exactly 2 decimals, e.g. 3 -> '3.00'.
+String formatMoney(double value) {
+  return value.toStringAsFixed(2);
+}
+
+
+--- test/tip_calculator_test.dart ---
+import 'package:flutter_test/flutter_test.dart';
+import 'package:factory_app/tip_calculator.dart';
+
+void main() {
+  test('bill 100, 4 people, 15% gives tip 15.00, total 115.00, per person 28.75', () {
+    final result = calculateTip(
+      billText: '100',
+      peopleText: '4',
+      tipPercent: 15,
+    );
+    expect(result.tip, closeTo(15.0, 0.001));
+    expect(result.total, closeTo(115.0, 0.001));
+    expect(result.perPerson, closeTo(28.75, 0.001));
+  });
+
+  test('empty input gives 0.00 for all results', () {
+    final result = calculateTip(
+      billText: '',
+      peopleText: '',
+      tipPercent: 15,
+    );
+    expect(formatMoney(result.tip), '0.00');
+    expect(formatMoney(result.total), '0.00');
+    expect(formatMoney(result.perPerson), '0.00');
+  });
+
+  test('non-numeric input gives 0.00 for all results', () {
+    final result = calculateTip(
+      billText: 'abc',
+      peopleText: 'xyz',
+      tipPercent: 20,
+    );
+    expect(formatMoney(result.tip), '0.00');
+    expect(formatMoney(result.total), '0.00');
+    expect(formatMoney(result.perPerson), '0.00');
+  });
+
+  test('negative and zero bill or people give 0.00 for all results', () {
+    final negativeBill = calculateTip(
+      billText: '-50',
+      peopleText: '2',
+      tipPercent: 10,
+    );
+    expect(formatMoney(negativeBill.tip), '0.00');
+    expect(formatMoney(negativeBill.total), '0.00');
+    expect(formatMoney(negativeBill.perPerson), '0.00');
+
+    final zeroPeople = calculateTip(
+      billText: '50',
+      peopleText: '0',
+      tipPercent: 10,
+    );
+    expect(formatMoney(zeroPeople.tip), '0.00');
+    expect(formatMoney(zeroPeople.total), '0.00');
+    expect(formatMoney(zeroPeople.perPerson), '0.00');
+
+    final negativePeople = calculateTip(
+      billText: '50',
+      peopleText: '-3',
+      tipPercent: 10,
+    );
+    expect(formatMoney(negativePeople.perPerson), '0.00');
+  });
+
+  test('formatMoney formats with exactly 2 decimals', () {
+    expect(formatMoney(3), '3.00');
+  });
+}
+
+
+Write the source files for task 2 now.
+
+=== RESPONSE ===
+=== FILE: lib/main.dart ===
+import 'package:flutter/material.dart';
+import 'package:factory_app/tip_calculator.dart';
+
+void main() => runApp(const MyApp());
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Tip Calculator',
+      theme: ThemeData(
+        useMaterial3: true,
+        colorSchemeSeed: Colors.teal,
+      ),
+      home: const TipScreen(),
+    );
+  }
+}
+
+class TipScreen extends StatefulWidget {
+  const TipScreen({super.key});
+
+  @override
+  State<TipScreen> createState() => _TipScreenState();
+}
+
+class _TipScreenState extends State<TipScreen> {
+  String _billText = '';
+  String _peopleText = '';
+  double _tipPercent = 15.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final result = calculateTip(
+      billText: _billText,
+      peopleText: _peopleText,
+      tipPercent: _tipPercent,
+    );
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Tip Calculator'),
+      ),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextField(
+                key: const Key('billField'),
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: const InputDecoration(
+                  labelText: 'Bill amount',
+                  border: OutlineInputBorder(),
+                ),
+                onChanged: (value) {
+                  setState(() {
+                    _billText = value;
+                  });
+                },
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                key: const Key('peopleField'),
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  labelText: 'Number of people',
+                  border: OutlineInputBorder(),
+                ),
+                onChanged: (value) {
+                  setState(() {
+                    _peopleText = value;
+                  });
+                },
+              ),
+              const SizedBox(height: 16),
+              DropdownButton<double>(
+                key: const Key('tipDropdown'),
+                isExpanded: true,
+                value: _tipPercent,
+                items: tipOptions
+                    .map(
+                      (option) => DropdownMenuItem<double>(
+                        value: option,
+                        child: Text('${option.toStringAsFixed(0)}%'),
+                      ),
+                    )
+                    .toList(),
+                onChanged: (value) {
+                  if (value == null) {
+                    return;
+                  }
+                  setState(() {
+                    _tipPercent = value;
+                  });
+                },
+              ),
+              const SizedBox(height: 24),
+              Text(
+                key: const Key('tipAmountText'),
+                'Tip: ${formatMoney(result.tip)}',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                key: const Key('totalText'),
+                'Total: ${formatMoney(result.total)}',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                key: const Key('perPersonText'),
+                'Per person: ${formatMoney(result.perPerson)}',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+=== END FILE ===

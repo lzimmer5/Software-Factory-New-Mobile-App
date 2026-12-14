@@ -1,0 +1,61 @@
+{
+  "request": "Build a simple tip calculator mobile app.\nThe user enters the bill amount and the number of people, and picks a tip percentage (10%, 15% or 20%).\nThe app shows the tip amount, the total, and the amount each person pays, formatted with 2 decimals.\nInvalid or empty input shows 0.00 instead of crashing.",
+  "target": "mobile",
+  "provider": "anthropic",
+  "model": "claude-haiku-5-5",
+  "all_goals_met": false,
+  "goals": [
+    {
+      "goal": "G1 Plan approved",
+      "met": true,
+      "evidence": "spec gate passed and plan approved"
+    },
+    {
+      "goal": "G2 All tasks completed",
+      "met": true,
+      "evidence": "2/2 tasks passed their test gate"
+    },
+    {
+      "goal": "G3 Full test suite passes",
+      "met": true,
+      "evidence": "9 passed, 0 failed, 0 errors"
+    },
+    {
+      "goal": "G4 Android APK builds",
+      "met": false,
+      "evidence": "build failed: Gradle task assembleDebug failed with exit code 1"
+    },
+    {
+      "goal": "G5 Human check on the emulator",
+      "met": false,
+      "evidence": "no APK was built"
+    }
+  ],
+  "metrics": {
+    "tasks_total": 2,
+    "tasks_passed": 2,
+    "tasks_scrapped": 0,
+    "coder_attempts": 2,
+    "rework_loops": 0,
+    "llm_calls": 6,
+    "human_interventions": 1,
+    "seconds": 590.0
+  },
+  "tasks": [
+    {
+      "id": 1,
+      "title": "Tip calculation logic",
+      "test_file": "test/tip_calculator_test.dart",
+      "status": "passed",
+      "attempts": 1
+    },
+    {
+      "id": 2,
+      "title": "App screen",
+      "test_file": "test/main_test.dart",
+      "status": "passed",
+      "attempts": 1
+    }
+  ],
+  "aborted": null
+}
